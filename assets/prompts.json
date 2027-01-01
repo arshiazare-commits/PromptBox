@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "categories": [{"id":"general","nameEn":"General","icon":"✨"}],
+  "prompts": [{"id":"p001","title":"Cinematic Portrait","category":"general","description":"Cinematic portrait prompt","prompt":"Create a cinematic portrait of {subject}, golden hour light, ultra detailed","previewImage":"https://picsum.photos/seed/promptbox1/800/500","tags":["portrait"],"isPremium":false}]
+}
