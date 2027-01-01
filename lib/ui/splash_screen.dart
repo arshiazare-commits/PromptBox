@@ -26,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
           child: FadeTransition(opacity: _fade, child: Column(mainAxisSize: MainAxisSize.min, children: [
             ScaleTransition(scale: _scale, child: ScaleTransition(scale: _pulseScale, child: Container(
               width: 110, height: 110,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: cs.primary, boxShadow: [BoxShadow(color: cs.primary.withOpacity(0.45), blurRadius: 28, spreadRadius: 4)]),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: cs.primary, boxShadow: [BoxShadow(color: cs.primary.withValues(alpha:0.45), blurRadius: 28, spreadRadius: 4)]),
               child: const Icon(Icons.auto_awesome, size: 56, color: Colors.white),
             ))),
             const SizedBox(height: 28),
