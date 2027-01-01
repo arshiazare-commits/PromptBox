@@ -83,7 +83,7 @@ class _PromptBoxAppState extends State<PromptBoxApp> {
     return granted;
   }
 
-  ThemeData _theme() => ThemeData.dark(useMaterial3: true, colorSchemeSeed: Colors.deepPurple, fontFamily: lang == 'fa' ? 'Vazir' : null);
+  ThemeData _theme() => ThemeData.dark(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple, fontFamily: lang == 'fa' ? 'Vazir' : null);
 
   @override
   Widget build(BuildContext context) {

@@ -1,19 +1,23 @@
-import 'package:flutter/material.dart';
-import '../models/prompt.dart';
-import '../l10n/app_strings.dart';
+import \"package:flutter/material.dart\";
+import \"../models/prompt.dart\";
+import \"../l10n/app_strings.dart\";
 
 class PromptCard extends StatelessWidget {
-  final PromptItem item;
+  final PromptItem prompt;
   final AppStrings s;
   final VoidCallback onFav;
   final VoidCallback? onTap;
+  final bool isFav;
+  final bool isUnlocked;
 
   const PromptCard({
     super.key,
-    required this.item,
+    required this.prompt,
     required this.s,
     required this.onFav,
     this.onTap,
+    this.isFav = false,
+    this.isUnlocked = true,
   });
 
   @override
@@ -34,13 +38,13 @@ class PromptCard extends StatelessWidget {
                 child: SizedBox(
                   width: 64,
                   height: 64,
-                  child: item.previewImage.isEmpty
+                  child: prompt.previewImage.isEmpty
                       ? Container(
                           color: cs.surfaceContainerHighest,
                           child: Icon(Icons.image_outlined, color: cs.onSurfaceVariant),
                         )
                       : Image.network(
-                          item.previewImage,
+                          prompt.previewImage,
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
                             color: cs.surfaceContainerHighest,
@@ -58,13 +62,13 @@ class PromptCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            item.title,
+                            prompt.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                           ),
                         ),
-                        if (item.isPremium)
+                        if (prompt.isPremium && !isUnlocked)
                           Padding(
                             padding: const EdgeInsets.only(left: 6),
                             child: Icon(Icons.lock_outline, size: 16, color: cs.primary),
@@ -73,7 +77,7 @@ class PromptCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      item.description,
+                      prompt.description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
@@ -84,11 +88,11 @@ class PromptCard extends StatelessWidget {
                       runSpacing: 4,
                       children: [
                         Chip(
-                          label: Text(item.category, style: const TextStyle(fontSize: 11)),
+                          label: Text(prompt.category, style: const TextStyle(fontSize: 11)),
                           visualDensity: VisualDensity.compact,
                           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        for (final t in item.tags.take(3))
+                        for (final t in prompt.tags.take(3))
                           Chip(
                             label: Text(t, style: const TextStyle(fontSize: 11)),
                             visualDensity: VisualDensity.compact,
@@ -101,10 +105,10 @@ class PromptCard extends StatelessWidget {
               ),
               IconButton(
                 icon: Icon(
-                  item.isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: item.isFavorite ? Colors.redAccent : cs.onSurfaceVariant,
+                  isFav ? Icons.favorite : Icons.favorite_border,
+                  color: isFav ? Colors.redAccent : cs.onSurfaceVariant,
                 ),
-                tooltip: s.favorite,
+                tooltip: \"Favorite\",
                 onPressed: onFav,
               ),
             ],
