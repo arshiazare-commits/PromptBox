@@ -1,7 +1,3 @@
-import 'package:flutter/services.dart';
 
-class ClipboardService {
-  static Future<void> copyPrompt(String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
-  }
-}
+import 'package:flutter/services.dart';
+class ClipboardService{ static Future<void> copy(String text)=>Clipboard.setData(ClipboardData(text:text)); }

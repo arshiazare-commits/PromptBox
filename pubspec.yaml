@@ -1,23 +1,26 @@
 name: promptbox
-description: An AI prompt library app.
+description: PromptBox - AI prompt library (FA/EN UI, English prompts)
 publish_to: 'none'
 version: 1.0.0+1
-
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-
+  sdk: '>=3.3.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.2.2
-  http: ^1.2.0
-
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.1
+  shared_preferences: ^2.2.3
+  cached_network_image: ^3.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
-
 flutter:
   uses-material-design: true
   assets:
     - assets/prompts.json
+  fonts:
+    - family: Vazir
+      fonts:
+        - asset: assets/fonts/Vazir.ttf

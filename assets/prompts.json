@@ -1,5 +1,299 @@
 {
   "version": 1,
-  "categories": [{"id":"general","nameEn":"General","icon":"✨"}],
-  "prompts": [{"id":"p001","title":"Cinematic Portrait","category":"general","description":"Cinematic portrait prompt","prompt":"Create a cinematic portrait of {subject}, golden hour light, ultra detailed","previewImage":"https://picsum.photos/seed/promptbox1/800/500","tags":["portrait"],"isPremium":false}]
+  "categories": [
+    {
+      "id": "ai-image",
+      "nameEn": "AI Images",
+      "icon": "🖼️"
+    },
+    {
+      "id": "writing",
+      "nameEn": "Writing",
+      "icon": "✍️"
+    },
+    {
+      "id": "coding",
+      "nameEn": "Coding",
+      "icon": "💻"
+    },
+    {
+      "id": "marketing",
+      "nameEn": "Marketing",
+      "icon": "📣"
+    },
+    {
+      "id": "study",
+      "nameEn": "Study",
+      "icon": "📚"
+    },
+    {
+      "id": "business",
+      "nameEn": "Business",
+      "icon": "💼"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p001",
+      "title": "Cinematic Portrait",
+      "category": "ai-image",
+      "description": "Photo-realistic cinematic portrait with dramatic lighting",
+      "prompt": "[Prompt] Create a cinematic portrait of {subject}, golden hour light, shallow depth of field, 85mm lens, ultra detailed",
+      "previewImage": "https://picsum.photos/seed/promptbox1/800/500",
+      "tags": [
+        "portrait",
+        "photo",
+        "cinematic"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p002",
+      "title": "Logo Concept",
+      "category": "ai-image",
+      "description": "Minimal modern logo concepts",
+      "prompt": "Design a minimal memorable logo for {brand}, flat vector, simple geometric shapes, scalable",
+      "previewImage": "https://picsum.photos/seed/promptbox2/800/500",
+      "tags": [
+        "logo",
+        "brand",
+        "minimal"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p003",
+      "title": "Essay Writer",
+      "category": "writing",
+      "description": "Clear structured essay draft",
+      "prompt": "Write a well-structured essay about {topic}, introduction, body paragraphs and conclusion, academic tone",
+      "previewImage": "https://picsum.photos/seed/promptbox3/800/500",
+      "tags": [
+        "essay",
+        "academic"
+      ],
+      "isPremium": true
+    },
+    {
+      "id": "p004",
+      "title": "Blog Post",
+      "category": "writing",
+      "description": "SEO-friendly blog article",
+      "prompt": "Write an SEO blog post about {topic} with headings, examples and a strong conclusion",
+      "previewImage": "https://picsum.photos/seed/promptbox4/800/500",
+      "tags": [
+        "seo",
+        "blog"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p005",
+      "title": "Bug Fixer",
+      "category": "coding",
+      "description": "Debug and explain code",
+      "prompt": "Debug this code, explain the bug simply, then provide the corrected version:\n{code}",
+      "previewImage": "https://picsum.photos/seed/promptbox5/800/500",
+      "tags": [
+        "debug",
+        "code"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p006",
+      "title": "Code Explainer",
+      "category": "coding",
+      "description": "Explain code for beginners",
+      "prompt": "Explain the following code step by step for a beginner:\n{code}",
+      "previewImage": "https://picsum.photos/seed/promptbox6/800/500",
+      "tags": [
+        "explain",
+        "learn"
+      ],
+      "isPremium": true
+    },
+    {
+      "id": "p007",
+      "title": "Social Campaign",
+      "category": "marketing",
+      "description": "Social media campaign ideas",
+      "prompt": "Create a 7-day social media campaign for {product} for Instagram and Telegram",
+      "previewImage": "https://picsum.photos/seed/promptbox7/800/500",
+      "tags": [
+        "social",
+        "campaign"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p008",
+      "title": "Ad Copy",
+      "category": "marketing",
+      "description": "Persuasive short ad copy",
+      "prompt": "Write 5 persuasive ad headlines and descriptions for {product}",
+      "previewImage": "https://picsum.photos/seed/promptbox8/800/500",
+      "tags": [
+        "ads",
+        "copywriting"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p009",
+      "title": "Summarize Notes",
+      "category": "study",
+      "description": "Turn notes into a summary",
+      "prompt": "Summarize these notes into key points and simple flashcards:\n{notes}",
+      "previewImage": "https://picsum.photos/seed/promptbox9/800/500",
+      "tags": [
+        "summary",
+        "flashcard"
+      ],
+      "isPremium": true
+    },
+    {
+      "id": "p010",
+      "title": "Quiz Maker",
+      "category": "study",
+      "description": "Generate practice quiz",
+      "prompt": "Create 10 quiz questions with answers about {topic}, increasing difficulty",
+      "previewImage": "https://picsum.photos/seed/promptbox10/800/500",
+      "tags": [
+        "quiz",
+        "exam"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p011",
+      "title": "Business Plan",
+      "category": "business",
+      "description": "One-page business plan",
+      "prompt": "Create a one-page business plan for {idea}, market, revenue and risks",
+      "previewImage": "https://picsum.photos/seed/promptbox11/800/500",
+      "tags": [
+        "startup",
+        "plan"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p012",
+      "title": "Resume Polish",
+      "category": "business",
+      "description": "Improve a resume section",
+      "prompt": "Rewrite this resume text professionally and action-oriented:\n{text}",
+      "previewImage": "https://picsum.photos/seed/promptbox12/800/500",
+      "tags": [
+        "resume",
+        "career"
+      ],
+      "isPremium": true
+    },
+    {
+      "id": "p013",
+      "title": "Product Photo",
+      "category": "ai-image",
+      "description": "Studio product photography",
+      "prompt": "Professional studio product photo of {product}, soft shadows, premium background",
+      "previewImage": "https://picsum.photos/seed/promptbox13/800/500",
+      "tags": [
+        "product",
+        "studio"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p014",
+      "title": "Story Scene",
+      "category": "writing",
+      "description": "Vivid short story opening",
+      "prompt": "Write a vivid opening scene for a story about {topic}, show don't tell",
+      "previewImage": "https://picsum.photos/seed/promptbox14/800/500",
+      "tags": [
+        "story",
+        "creative"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p015",
+      "title": "SQL Helper",
+      "category": "coding",
+      "description": "Write and explain SQL",
+      "prompt": "Write a SQL query to {goal} and explain it line by line",
+      "previewImage": "https://picsum.photos/seed/promptbox15/800/500",
+      "tags": [
+        "sql",
+        "database"
+      ],
+      "isPremium": true
+    },
+    {
+      "id": "p016",
+      "title": "Email Writer",
+      "category": "business",
+      "description": "Polite professional email",
+      "prompt": "Write a polite professional email about {topic}, concise and clear",
+      "previewImage": "https://picsum.photos/seed/promptbox16/800/500",
+      "tags": [
+        "email",
+        "office"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p017",
+      "title": "Study Plan",
+      "category": "study",
+      "description": "Personalized study timetable",
+      "prompt": "Make a 4-week study plan for {subject}, 1 hour per day, with weekly review",
+      "previewImage": "https://picsum.photos/seed/promptbox17/800/500",
+      "tags": [
+        "plan",
+        "study"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p018",
+      "title": "Brand Voice",
+      "category": "marketing",
+      "description": "Define brand voice",
+      "prompt": "Define a friendly brand voice for {brand} with do/don't examples and tagline ideas",
+      "previewImage": "https://picsum.photos/seed/promptbox18/800/500",
+      "tags": [
+        "brand",
+        "voice"
+      ],
+      "isPremium": true
+    },
+    {
+      "id": "p019",
+      "title": "Character Design",
+      "category": "ai-image",
+      "description": "Consistent character art",
+      "prompt": "Design a consistent cartoon character: {description}, front view, solid background",
+      "previewImage": "https://picsum.photos/seed/promptbox19/800/500",
+      "tags": [
+        "character",
+        "illustration"
+      ],
+      "isPremium": false
+    },
+    {
+      "id": "p020",
+      "title": "Translator Tone",
+      "category": "writing",
+      "description": "Translate with natural tone",
+      "prompt": "Translate to natural {language} keeping tone friendly:\n{text}",
+      "previewImage": "https://picsum.photos/seed/promptbox20/800/500",
+      "tags": [
+        "translate",
+        "tone"
+      ],
+      "isPremium": false
+    }
+  ]
 }
