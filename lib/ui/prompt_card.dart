@@ -1,14 +1,12 @@
-import \"package:flutter/material.dart\";
-import \"../models/prompt.dart\";
-import \"../l10n/app_strings.dart\";
+import 'package:flutter/material.dart';
+import '../models/prompt.dart';
+import '../l10n/app_strings.dart';
 
 class PromptCard extends StatelessWidget {
   final PromptItem prompt;
   final AppStrings s;
   final VoidCallback onFav;
   final VoidCallback? onTap;
-  final bool isFav;
-  final bool isUnlocked;
 
   const PromptCard({
     super.key,
@@ -16,101 +14,91 @@ class PromptCard extends StatelessWidget {
     required this.s,
     required this.onFav,
     this.onTap,
-    this.isFav = false,
-    this.isUnlocked = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     return Card(
-      clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: InkWell(
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: prompt.previewImage.isEmpty
-                      ? Container(
-                          color: cs.surfaceContainerHighest,
-                          child: Icon(Icons.image_outlined, color: cs.onSurfaceVariant),
-                        )
-                      : Image.network(
-                          prompt.previewImage,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: cs.surfaceContainerHighest,
-                            child: Icon(Icons.broken_image_outlined, color: cs.onSurfaceVariant),
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.lightbulb_outline,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            prompt.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                          ),
+                        Text(
+                          prompt.title,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (prompt.isPremium && !isUnlocked)
+                        if (prompt.author.isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: Icon(Icons.lock_outline, size: 16, color: cs.primary),
+                            padding: const EdgeInsets.only(left: 2),
+                            child: Text(
+                              'by ${prompt.author}',
+                              style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
+                            ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      prompt.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      prompt.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: prompt.isFavorite ? Colors.red : theme.colorScheme.outline,
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        Chip(
-                          label: Text(prompt.category, style: const TextStyle(fontSize: 11)),
-                          visualDensity: VisualDensity.compact,
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        for (final t in prompt.tags.take(3))
-                          Chip(
-                            label: Text(t, style: const TextStyle(fontSize: 11)),
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
+                    tooltip: 'Favorite',
+                    onPressed: onFav,
+                  ),
+                ],
               ),
-              IconButton(
-                icon: Icon(
-                  isFav ? Icons.favorite : Icons.favorite_border,
-                  color: isFav ? Colors.redAccent : cs.onSurfaceVariant,
-                ),
-                tooltip: \"Favorite\",
-                onPressed: onFav,
+              const SizedBox(height: 8),
+              Text(
+                prompt.content,
+                style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
+              if (prompt.tags.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: prompt.tags.map((t) => Chip(
+                    label: Text(t, style: const TextStyle(fontSize: 10)),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                  )).toList(),
+                ),
+              ],
             ],
           ),
         ),

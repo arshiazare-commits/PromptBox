@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_strings.dart';
 import '../models/prompt.dart';
+import '../l10n/app_strings.dart';
 import '../services/prompt_repository.dart';
 import '../services/storage_service.dart';
 import 'prompt_card.dart';
@@ -10,13 +10,15 @@ import 'settings_screen.dart';
 class HomeScreen extends StatefulWidget {
   final AppStrings s;
   final String currentLang;
-  final Function(String) onLangChange;
+  final Future<void> Function(String) onLanguageChanged;
+  final StorageService storage;
 
   const HomeScreen({
     super.key,
     required this.s,
     required this.currentLang,
-    required this.onLangChange,
+    required this.onLanguageChanged,
+    required this.storage,
   });
 
   @override
@@ -24,61 +26,69 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<Prompt> prompts = [];
-  List<String> favs = StorageService.getFavorites();
-  List<String> unlocked = StorageService.getUnlocked();
-  bool favOnly = false;
+  late PromptRepository repo;
+  bool isLoading = true;
   String query = '';
   String selectedCat = 'All';
+  bool favOnly = false;
+  List<String> favIds = [];
 
   @override
   void initState() {
     super.initState();
-    loadData();
+    repo = PromptRepository(widget.storage);
+    _loadData();
   }
 
-  void loadData() async {
-    final loaded = await PromptRepository.loadPrompts();
-    setState(() {
-      prompts = loaded;
-    });
+  Future<void> _loadData() async {
+    setState(() => isLoading = true);
+    favIds = await widget.storage.getFavorites();
+    await repo.loadLocal();
+    await repo.fetchRemote();
+    setState(() => isLoading = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Prompt> list = prompts.where((p) {
-      if (favOnly && !favs.contains(p.id)) return false;
+    final theme = Theme.of(context);
+    
+    // Filter prompts
+    List<PromptItem> list = repo.prompts.where((p) {
+      if (favOnly && !favIds.contains(p.id)) return false;
       if (selectedCat != 'All' && p.category != selectedCat) return false;
-      if (query.isNotEmpty &&
-          !p.title.toLowerCase().contains(query.toLowerCase()) &&
-          !p.content.toLowerCase().contains(query.toLowerCase())) {
-        return false;
+      if (query.isNotEmpty) {
+        final q = query.toLowerCase();
+        if (!p.title.toLowerCase().contains(q) && !p.content.toLowerCase().contains(q)) {
+          return false;
+        }
       }
       return true;
     }).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PromptBox'),
+        title: Text(widget.s.appName),
         actions: [
           IconButton(
             icon: Icon(favOnly ? Icons.favorite : Icons.favorite_border),
-            onPressed: () {
-              setState(() {
-                favOnly = !favOnly;
-              });
-            },
+            onPressed: () => setState(() => favOnly = !favOnly),
           ),
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () {
-              Navigator.push(
+            onPressed: () async {
+              await Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (_) => SettingsScreen(
                     s: widget.s,
-                    currentLang: widget.currentLang,
-                    onLangChange: widget.onLangChange,
+                    onLanguage: widget.onLanguageChanged,
+                    onRefresh: _loadData,
+                    prompts: repo.prompts,
+                    onSaveAdmin: (newPrompts) async {
+                      repo.prompts = newPrompts;
+                      await repo.saveLocal();
+                      setState(() {});
+                    },
                   ),
                 ),
               );
@@ -89,63 +99,59 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(12.0),
             child: TextField(
+              onChanged: (v) => setState(() => query = v),
               decoration: InputDecoration(
-                hintText: widget.s.searchHint,
+                hintText: widget.s.searchPrompt,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                filled: true,
               ),
-              onChanged: (val) {
-                setState(() {
-                  query = val;
-                });
-              },
             ),
           ),
           Expanded(
-            child: list.isEmpty
-                ? Center(child: Text(widget.s.noResults))
-                : ListView.builder(
-                    itemCount: list.length,
-                    itemBuilder: (_, i) {
-                      final p = list[i];
-                      return PromptCard(
-                        prompt: p,
-                        s: widget.s,
-                        isFav: favs.contains(p.id),
-                        isUnlocked: unlocked.contains(p.id) || !p.isPremium,
-                        onFav: () {
-                          setState(() {
-                            if (favs.contains(p.id)) {
-                              favs.remove(p.id);
-                            } else {
-                              favs.add(p.id);
-                            }
-                            StorageService.saveFavorites(favs);
-                          });
-                        },
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PromptDetailScreen(
-                                s: widget.s,
-                                prompt: p,
-                                isUnlocked: unlocked.contains(p.id) || !p.isPremium,
-                                onUnlock: () {
-                                  setState(() {
-                                    unlocked.add(p.id);
-                                    StorageService.saveUnlocked(unlocked);
-                                  });
-                                },
-                              ),
-                            ),
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : list.isEmpty
+                    ? Center(child: Text(widget.s.noPrompts))
+                    : ListView.builder(
+                        itemCount: list.length,
+                        itemBuilder: (context, index) {
+                          final p = list[index];
+                          final isFav = favIds.contains(p.id);
+                          final displayPrompt = PromptItem(
+                            id: p.id,
+                            title: p.title,
+                            content: p.content,
+                            category: p.category,
+                            author: p.author,
+                            tags: p.tags,
+                            isFavorite: isFav,
+                          );
+                          return PromptCard(
+                            prompt: displayPrompt,
+                            s: widget.s,
+                            onFav: () async {
+                              if (isFav) {
+                                favIds.remove(p.id);
+                              } else {
+                                favIds.add(p.id);
+                              }
+                              await widget.storage.setFavorites(favIds);
+                              setState(() {});
+                            },
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => PromptDetailScreen(prompt: displayPrompt, s: widget.s),
+                                ),
+                              );
+                            },
                           );
                         },
-                      );
-                    },
-                  ),
+                      ),
           ),
         ],
       ),

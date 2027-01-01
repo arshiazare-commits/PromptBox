@@ -7,7 +7,8 @@ import 'l10n/app_strings.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await StorageService.init();
+  final storage = StorageService();
+  await storage.init();
   runApp(const PromptBoxApp());
 }
 
@@ -15,44 +16,68 @@ class PromptBoxApp extends StatefulWidget {
   const PromptBoxApp({super.key});
 
   @override
-  State<PromptBoxApp> createState() => _PromptBoxApp();
+  State<PromptBoxApp> createState() => _PromptBoxAppState();
 }
 
-class _PromptBoxApp extends State<PromptBoxApp> {
-  String lang = StorageService.getLanguage();
+class _PromptBoxAppState extends State<PromptBoxApp> {
+  final StorageService _storage = StorageService();
+  String _lang = 'en';
+  bool _isInit = true;
 
-  void setLang(String l) async {
+  @override
+  void initState() {
+    super.initState();
+    _loadLang();
+  }
+
+  Future<void> _loadLang() async {
+    await _storage.init();
+    final l = await _storage.getLanguage();
     setState(() {
-      lang = l;
+      _lang = l;
+      _isInit = false;
     });
-    await StorageService.saveLanguage(l);
+  }
+
+  Future<void> _setLang(String l) async {
+    await _storage.setLanguage(l);
+    setState(() => _lang = l);
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = AppStrings(lang);
+    if (_isInit) {
+      return const MaterialApp(home: Scaffold(body: Center(child: CircularProgressIndicator())));
+    }
+
+    final s = AppStrings(_lang);
+
     return MaterialApp(
       title: 'PromptBox',
-      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueGrey),
+        colorSchemeSeed: Colors.deepPurple,
+        fontFamily: 'Vazir',
       ),
       home: SplashScreen(
         s: s,
         onFinish: () {
-          final savedLang = StorageService.getLanguage();
-          if (savedLang.isEmpty) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => LanguagePickerScreen(s: s, onSelect: setLang)),
-            );
-          } else {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => HomeScreen(s: s, currentLang: lang, onLangChange: setLang)),
-            );
-          }
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HomeScreen(
+                s: s,
+                currentLang: _lang,
+                onLanguageChanged: _setLang,
+                storage: _storage,
+              ),
+            ),
+          );
         },
       ),
+      routes: {
+        '/language': (_) => LanguagePickerScreen(s: s, onPick: _setLang),
+      },
     );
   }
 }
