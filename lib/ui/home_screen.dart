@@ -1,10 +1,154 @@
+import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
+import '../models/prompt.dart';
+import '../services/prompt_repository.dart';
+import '../services/storage_service.dart';
+import 'prompt_card.dart';
+import 'prompt_detail_screen.dart';
+import 'settings_screen.dart';
 
-import 'package:flutter/material.dart'; import '../models/prompt.dart'; import '../l10n/app_strings.dart'; import 'prompt_card.dart'; import 'prompt_detail_screen.dart'; import 'animated_prompt_card.dart';
-class HomeScreen extends StatefulWidget{final AppStrings s;final List<PromptItem> prompts;final List<Category> cats;final Set<String> favs,unlocked;final Future<void> Function(String) onFav;final Future<bool> Function(PromptItem) onUnlock;const HomeScreen({super.key,required this.s,required this.prompts,required this.cats,required this.favs,required this.unlocked,required this.onFav,required this.onUnlock});@override State<HomeScreen> createState()=>_H();}
-class _H extends State<HomeScreen>{String q='';String cat='all';bool favOnly=false;
- @override Widget build(BuildContext c){var list=widget.prompts.where((p)=>(cat=='all'||p.category==cat)&&(!favOnly||widget.favs.contains(p.id))&&(p.title.toLowerCase().contains(q.toLowerCase())||p.description.toLowerCase().contains(q.toLowerCase())||p.tags.any((t)=>t.contains(q.toLowerCase())))).toList();
- return Scaffold(appBar:AppBar(title:Text('PromptBox'),actions:[IconButton(icon:Icon(favOnly?Icons.favorite:Icons.favorite_border,onPressed:()=>setState(()=>favOnly=!favOnly)))]),body:Column(children:[
-  Padding(padding:const EdgeInsets.all(12),child:TextField(decoration:InputDecoration(hintText:widget.s.searchHint,prefixIcon:const Icon(Icons.search),border:const OutlineInputBorder()),onChanged:(v)=>setState(()=>q=v))),
-  SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12),children:[ChoiceChip(label:Text(widget.s.all),selected:cat=='all',onSelected:(_)=>setState(()=>cat='all')),...widget.cats.map((e)=>Padding(padding:const EdgeInsets.only(left:8),child:ChoiceChip(label:Text('${e.icon} ${e.nameEn}'),selected:cat==e.id,onSelected:(_)=>setState(()=>cat=e.id))))])),
-  Expanded(child:list.isEmpty?Center(child:Text(widget.s.noResults)):GridView.builder(padding:const EdgeInsets.all(12),gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent:360,mainAxisExtent:300,mainAxisSpacing:12,crossAxisSpacing:12),itemCount:list.length,itemBuilder:(_,i){final p=list[i];return PressableCard(index:i,onTap:()=>Navigator.push(context,FadeSlideRoute(child:PromptDetailScreen(s:widget.s,prompt:p,isUnlocked:widget.unlocked.contains(p.id)||!p.isPremium,onUnlock:()=>widget.onUnlock(p)))),child:PromptCard(prompt:p,isFav:widget.favs.contains(p.id),isUnlocked:widget.unlocked.contains(p.id)||!p.isPremium,onFav:()=>widget.onFav(p.id),onTap:(){})));})
- ]));}}
+class HomeScreen extends StatefulWidget {
+  final AppStrings s;
+  final String currentLang;
+  final Function(String) onLangChange;
+
+  const HomeScreen({
+    super.key,
+    required this.s,
+    required this.currentLang,
+    required this.onLangChange,
+  });
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Prompt> prompts = [];
+  List<String> favs = StorageService.getFavorites();
+  List<String> unlocked = StorageService.getUnlocked();
+  bool favOnly = false;
+  String query = '';
+  String selectedCat = 'All';
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  void loadData() async {
+    final loaded = await PromptRepository.loadPrompts();
+    setState(() {
+      prompts = loaded;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<Prompt> list = prompts.where((p) {
+      if (favOnly && !favs.contains(p.id)) return false;
+      if (selectedCat != 'All' && p.category != selectedCat) return false;
+      if (query.isNotEmpty &&
+          !p.title.toLowerCase().contains(query.toLowerCase()) &&
+          !p.content.toLowerCase().contains(query.toLowerCase())) {
+        return false;
+      }
+      return true;
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('PromptBox'),
+        actions: [
+          IconButton(
+            icon: Icon(favOnly ? Icons.favorite : Icons.favorite_border),
+            onPressed: () {
+              setState(() {
+                favOnly = !favOnly;
+              });
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SettingsScreen(
+                    s: widget.s,
+                    currentLang: widget.currentLang,
+                    onLangChange: widget.onLangChange,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: widget.s.searchHint,
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onChanged: (val) {
+                setState(() {
+                  query = val;
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: list.isEmpty
+                ? Center(child: Text(widget.s.noResults))
+                : ListView.builder(
+                    itemCount: list.length,
+                    itemBuilder: (_, i) {
+                      final p = list[i];
+                      return PromptCard(
+                        prompt: p,
+                        s: widget.s,
+                        isFav: favs.contains(p.id),
+                        isUnlocked: unlocked.contains(p.id) || !p.isPremium,
+                        onFav: () {
+                          setState(() {
+                            if (favs.contains(p.id)) {
+                              favs.remove(p.id);
+                            } else {
+                              favs.add(p.id);
+                            }
+                            StorageService.saveFavorites(favs);
+                          });
+                        },
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PromptDetailScreen(
+                                s: widget.s,
+                                prompt: p,
+                                isUnlocked: unlocked.contains(p.id) || !p.isPremium,
+                                onUnlock: () {
+                                  setState(() {
+                                    unlocked.add(p.id);
+                                    StorageService.saveUnlocked(unlocked);
+                                  });
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
